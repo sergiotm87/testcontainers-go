@@ -34,6 +34,7 @@ type composeStackOptions struct {
 	temporaryPaths map[string]bool
 	Logger         log.Logger
 	Profiles       []string
+	SessionID      string
 }
 
 type ComposeStackOption interface {
@@ -123,6 +124,19 @@ func WithProfiles(profiles ...string) ComposeStackOption {
 	return ComposeProfiles(profiles)
 }
 
+// WithSessionID allows to set a custom session ID for the compose stack.
+// If not provided, the default SessionID() will be used.
+func WithSessionID(sessionID string) ComposeStackOption {
+	return ComposeSessionID(sessionID)
+}
+
+type ComposeSessionID string
+
+func (s ComposeSessionID) applyToComposeStack(o *composeStackOptions) error {
+	o.SessionID = string(s)
+	return nil
+}
+
 func NewDockerCompose(filePaths ...string) (*DockerCompose, error) {
 	return NewDockerComposeWith(WithStackFiles(filePaths...))
 }
@@ -173,8 +187,12 @@ func NewDockerComposeWith(opts ...ComposeStackOption) (*DockerCompose, error) {
 		waitStrategies:   make(map[string]wait.Strategy),
 		containers:       make(map[string]*testcontainers.DockerContainer),
 		networks:         make(map[string]*testcontainers.DockerNetwork),
-		sessionID:        testcontainers.SessionID(),
+		sessionID:        composeOptions.SessionID,
 		provider:         provider,
+	}
+
+	if composeAPI.sessionID == "" {
+		composeAPI.sessionID = testcontainers.SessionID()
 	}
 
 	return composeAPI, nil
