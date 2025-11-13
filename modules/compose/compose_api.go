@@ -24,6 +24,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/internal/core"
 	"github.com/testcontainers/testcontainers-go/log"
 	"github.com/testcontainers/testcontainers-go/wait"
 )
@@ -563,7 +564,7 @@ func (d *DockerCompose) compileProject(ctx context.Context) (*types.Project, err
 			api.OneoffLabel:      "False", // default, will be overridden by `run` command
 		}
 
-		testcontainers.AddGenericLabels(s.CustomLabels)
+		core.AddDefaultLabels(d.sessionID, s.CustomLabels)
 
 		for i, envFile := range compiledOptions.EnvFiles {
 			// add a label for each env file, indexed by its position
@@ -580,7 +581,7 @@ func (d *DockerCompose) compileProject(ctx context.Context) (*types.Project, err
 			api.VersionLabel: api.ComposeVersion,
 		}
 
-		testcontainers.AddGenericLabels(n.Labels)
+		core.AddDefaultLabels(d.sessionID, n.Labels)
 
 		proj.Networks[key] = n
 	}
